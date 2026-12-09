@@ -35,6 +35,11 @@
    "nome": "Singolare Maschile Open",
    "scadenza": "2026-12-03T12:00:00Z"
   },
+  "3B9E166B-8CB6-452D-8CE5-C33115F97D1C": {
+   "competizione": "CFF750F7-3EF6-475B-B0DF-3E7549655F69",
+   "nome": "Singolare Maschile Open",
+   "scadenza": "2026-12-25T12:00:00Z"
+  },
   "3CEC6593-02C4-4A46-BF68-1805A0C0A42F": {
    "competizione": "CFB142A9-73F2-43AD-9431-61194B7D67C5",
    "nome": "Singolare Maschile Open",
@@ -389,6 +394,11 @@
    "competizione": "TPRA",
    "nome": "TPRA TERNAVASSO BTM XMAS EVENT EXPERT LEVEL SINGOLARE MASCHILE",
    "scadenza": "2027-01-04T17:00:00Z"
+  },
+  "tpra-226931": {
+   "competizione": "TPRA",
+   "nome": "PREQUALI IBI27 ENTRY LEVEL SINGOLARE MASCHILE",
+   "scadenza": "2026-12-18T17:00:00Z"
   }
  }
 }
