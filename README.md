@@ -48,6 +48,7 @@ Tu leggi il messaggio, tocchi il link e ti iscrivi.
 | ⏰ **Solo iscrizioni aperte** | Segnala solo i tabelloni con la scadenza futura. Per il TPRA controlla anche i posti liberi. |
 | 🔁 **Nessun doppione** | Ricorda i tornei già segnalati. Ogni torneo arriva una sola volta. |
 | 📬 **Un solo messaggio** | Raggruppa tutti i tornei nuovi in un unico messaggio Telegram. |
+| 📋 **Riepilogo settimanale** | Ogni lunedì manda l'elenco completo dei tornei con iscrizioni aperte, anche quelli già segnalati. |
 | 💸 **Gratis** | Usa GitHub Actions e un bot Telegram. Non serve un server. Non serve una carta di credito. |
 | 🪶 **Leggero** | Un solo file Python. Usa solo la libreria standard: non devi installare pacchetti. |
 
@@ -101,6 +102,32 @@ flowchart LR
 7. Lo script scrive i tornei segnalati nel file `state.json`. GitHub Actions salva il file nel repository.
 
 Lo script cancella da `state.json` i tornei con la scadenza passata da più di 60 giorni. Così il file resta piccolo.
+
+### Il riepilogo settimanale
+
+Un secondo workflow, `summary.yml`, parte ogni lunedì alle 8 (ora italiana d'inverno). Questo workflow avvia lo script con l'opzione `--summary`.
+
+1. Lo script cerca i tornei con gli stessi filtri degli avvisi.
+2. Lo script tiene **tutti** i tornei con iscrizioni aperte, anche quelli già segnalati.
+3. Lo script ordina i tornei per scadenza delle iscrizioni.
+4. Lo script manda un messaggio Telegram con l'elenco. Per ogni torneo il messaggio mostra il nome, le date, il circolo, la scadenza e il link.
+
+Il riepilogo non legge e non modifica `state.json`. Gli avvisi dei tornei nuovi restano uguali. Se l'elenco supera il limite di Telegram (4096 caratteri), lo script lo divide in più messaggi.
+
+```text
+📋 Riepilogo del 14/12/2026
+Tornei con iscrizioni aperte: 2
+
+🎾 Torneo di Natale – Singolare Maschile Open
+📍 Circolo Tennis Esempio – Torino
+📅 19/12/2026 → 06/01/2027
+⏰ Iscrizioni entro 17/12/2026 13:00 · fitp.it
+
+🎾 TPRA – Coppa d'Inverno – Limit 45
+📍 Tennis Club Esempio – Torino(Torino)
+📅 dal 26/12/2026 al 26/12/2026
+⏰ Iscrizioni entro 24/12/2026 18:00 · 👥 13/32 · tpra.fitp.it
+```
 
 ## 📦 Requisiti
 
@@ -221,6 +248,9 @@ Il file `config.json` contiene tutte le impostazioni. Questo è il file predefin
     "enabled": true,
     "id_settore_gruppo": null,
     "id_power_range": null
+  },
+  "riepilogo": {
+    "enabled": true
   }
 }
 ```
@@ -240,6 +270,7 @@ Questa configurazione cerca i tornei di singolare maschile, categoria assoluta, 
 | `tpra.enabled` | `true` o `false` | `false` disattiva la ricerca su tpra.fitp.it. Se il campo manca, vale `true`. |
 | `tpra.id_settore_gruppo` | numero o `null` | Livello TPRA. Vedi la tabella sotto. `null` tiene tutti i livelli. |
 | `tpra.id_power_range` | numero o `null` | Fascia power TPRA. Vedi la tabella sotto. `null` tiene tutte le fasce. |
+| `riepilogo.enabled` | `true` o `false` | `false` disattiva il riepilogo settimanale. Gli avvisi dei tornei nuovi restano attivi. Se il campo manca, vale `true`. |
 
 Il campo `_note` contiene solo un promemoria. Lo script non lo legge.
 
@@ -341,6 +372,24 @@ Dopo l'installazione non devi fare niente. Il controllo parte da solo e i messag
 2. Fai clic su **Controlla tornei FITP e TPRA**.
 3. Fai clic su **Run workflow**.
 
+### Ricevi il riepilogo subito
+
+1. Apri la scheda **Actions** del tuo repository.
+2. Fai clic su **Riepilogo settimanale tornei aperti**.
+3. Fai clic su **Run workflow**.
+
+### Cambia il giorno del riepilogo
+
+Il file `.github/workflows/summary.yml` contiene l'orario del riepilogo. GitHub usa l'ora UTC.
+
+```yaml
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # lunedì alle 08:00 in inverno (ora italiana)
+```
+
+L'ultimo numero indica il giorno della settimana: `1` è lunedì, `5` è venerdì. Per un riepilogo ogni giorno, scrivi `"0 7 * * *"`.
+
 ### Cambia gli orari dei controlli
 
 Il file `.github/workflows/check.yml` contiene gli orari. GitHub usa l'ora UTC.
@@ -382,6 +431,7 @@ Opzioni disponibili:
 | `--dry-run` | Stampa i messaggi invece di inviarli. Non salva lo stato. |
 | `--config FILE` | Usa un file di configurazione diverso da `config.json`. |
 | `--state FILE` | Usa un file di stato diverso da `state.json`. |
+| `--summary` | Manda il riepilogo di tutti i tornei con iscrizioni aperte. Non usa `state.json`. |
 
 Per inviare davvero i messaggi dal tuo computer, imposta le variabili `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` prima di avviare lo script.
 
