@@ -6,6 +6,9 @@ e da https://tpra.fitp.it, filtra i tornei che corrispondono alla
 configurazione (provincia, sesso, singolare/doppio, livello TPRA) con
 scadenza iscrizioni futura, e invia un messaggio Telegram per ogni torneo
 mai segnalato prima. Solo libreria standard.
+
+Con --summary invia invece il riepilogo di tutti i tornei con iscrizioni
+aperte, già segnalati o no, senza leggere né modificare lo stato.
 """
 
 import argparse
@@ -168,7 +171,8 @@ def enabled(cfg, source):
     return (cfg.get(source) or {}).get("enabled", True)
 
 
-def new_fitp_blocks(cfg, today, now, seen):
+def new_fitp_blocks(cfg, today, now, seen, summary=False):
+    """Coppie (scadenza UTC, testo) dei tabelloni FITP non ancora in `seen`."""
     competitions = list_competitions(cfg, today)
     print(f"Competizioni FITP in zona da {today:%d/%m/%Y}: {len(competitions)}")
     blocks = []
@@ -181,14 +185,16 @@ def new_fitp_blocks(cfg, today, now, seen):
             key = str(t.get("TournamentUid") or t.get("TournamentId"))
             if key in seen:
                 continue
-            blocks.append(format_message(comp, detail, t))
+            fmt = format_summary_line if summary else format_message
+            blocks.append((parse_utc(t["DateEndSubscription"]), fmt(comp, detail, t)))
             seen[key] = {"nome": t.get("TournamentDescription"),
                          "competizione": comp["guid"],
                          "scadenza": t["DateEndSubscription"]}
     return blocks
 
 
-def new_tpra_blocks(cfg, today, now, seen):
+def new_tpra_blocks(cfg, today, now, seen, summary=False):
+    """Coppie (scadenza UTC, testo) dei tornei TPRA non ancora in `seen`."""
     tornei = list_tpra(cfg, today)
     print(f"Tornei TPRA in zona da {today:%d/%m/%Y}: {len(tornei)}")
     blocks = []
@@ -204,7 +210,8 @@ def new_tpra_blocks(cfg, today, now, seen):
         deadline = parse_tpra_date(detail["data_termine_iscrizioni"])
         if deadline <= now:
             continue
-        blocks.append(format_tpra_message(t, detail, deadline))
+        fmt = format_tpra_summary_line if summary else format_tpra_message
+        blocks.append((deadline, fmt(t, detail, deadline)))
         seen[key] = {"nome": t["nome_torneo"].strip(), "competizione": "TPRA",
                      "scadenza": deadline.strftime("%Y-%m-%dT%H:%M:%SZ")}
     return blocks
@@ -229,6 +236,33 @@ def format_message(comp, detail, t):
     return "\n".join(lines)
 
 
+def format_summary_line(comp, detail, t):
+    """Voce compatta di un tabellone FITP per il riepilogo."""
+    deadline = parse_utc(t["DateEndSubscription"]).astimezone(ROME_TZ)
+    name = esc(detail.get("Description") or comp["nome_torneo"]).strip()
+    city = esc(detail.get("Municipality") or comp.get("citta", ""))
+    return "\n".join([
+        f"🎾 <b>{name}</b> – {esc(t.get('TournamentDescription', ''))}",
+        f"📍 {esc(detail.get('TennisClub', ''))} – {city}",
+        f"📅 {comp['data_inizio']} → {comp['data_fine']}",
+        f"⏰ Iscrizioni entro {deadline:%d/%m/%Y %H:%M}"
+        f' · <a href="{PAGE_URL}{comp["guid"]}">fitp.it</a>',
+    ])
+
+
+def format_tpra_summary_line(t, detail, deadline):
+    """Voce compatta di un torneo TPRA per il riepilogo."""
+    return "\n".join([
+        f"🎾 <b>TPRA – {esc(t['nome_torneo']).strip()}</b>"
+        f" – {esc(t.get('power_percentuale', ''))}",
+        f"📍 {esc(t.get('societa', ''))} – {esc(detail.get('comune_e_provincia', ''))}",
+        f"📅 {esc(detail.get('data_torneo') or t['data_inizio'])}",
+        f"⏰ Iscrizioni entro {deadline.astimezone(ROME_TZ):%d/%m/%Y %H:%M}"
+        f" · 👥 {t.get('nr_iscrizioni')}/{t.get('iscrizioni_massimale')}"
+        f' · <a href="{TPRA_PAGE_URL}{t["id_torneo"]}">tpra.fitp.it</a>',
+    ])
+
+
 def esc(text):
     return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -249,9 +283,10 @@ def send_telegram(text):
         raise RuntimeError(f"Telegram ha risposto {exc.code}: {exc.read()[:200]!r}") from None
 
 
-def send_digest(blocks, dry_run):
+def send_digest(blocks, dry_run, header=None):
     """Invia i tornei raggruppati, restando sotto il limite di 4096 caratteri."""
-    header = f"Nuovi tornei con iscrizioni aperte: {len(blocks)}"
+    if header is None:
+        header = f"Nuovi tornei con iscrizioni aperte: {len(blocks)}"
     messages, current = [], header
     for block in blocks:
         if len(current) + len(block) + 2 > 4000:
@@ -274,10 +309,15 @@ def main():
     parser.add_argument("--state", default="state.json")
     parser.add_argument("--dry-run", action="store_true",
                         help="stampa i messaggi invece di inviarli e non salva lo stato")
+    parser.add_argument("--summary", action="store_true",
+                        help="invia il riepilogo di tutti i tornei aperti; non usa lo stato")
     args = parser.parse_args()
 
     with open(args.config) as f:
         cfg = json.load(f)
+    if args.summary:
+        run_summary(cfg, args.dry_run)
+        return
     try:
         with open(args.state) as f:
             state = json.load(f)
@@ -289,11 +329,12 @@ def main():
     today = now.astimezone(ROME_TZ).date()
     if not (enabled(cfg, "fitp") or enabled(cfg, "tpra")):
         print("Ricerche FITP e TPRA entrambe disattivate in config.json: nulla da fare.")
-    blocks = []
+    items = []
     if enabled(cfg, "fitp"):
-        blocks += new_fitp_blocks(cfg, today, now, seen)
+        items += new_fitp_blocks(cfg, today, now, seen)
     if enabled(cfg, "tpra"):
-        blocks += new_tpra_blocks(cfg, today, now, seen)
+        items += new_tpra_blocks(cfg, today, now, seen)
+    blocks = [text for _, text in items]
 
     # Dimentica i tornei la cui scadenza è passata da più di 60 giorni.
     cutoff = now - dt.timedelta(days=60)
@@ -305,6 +346,34 @@ def main():
         with open(args.state, "w") as f:
             json.dump(state, f, ensure_ascii=False, indent=1, sort_keys=True)
             f.write("\n")
+
+
+def run_summary(cfg, dry_run):
+    """Riepilogo di tutti i tornei con iscrizioni aperte, ordinati per scadenza.
+
+    Usa gli stessi filtri degli avvisi ma un elenco `seen` vuoto: include
+    anche i tornei già segnalati e non tocca state.json.
+    """
+    if not enabled(cfg, "riepilogo"):
+        print("Riepilogo disattivato in config.json (riepilogo.enabled = false).")
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    today = now.astimezone(ROME_TZ).date()
+    items = []
+    if enabled(cfg, "fitp"):
+        items += new_fitp_blocks(cfg, today, now, {}, summary=True)
+    if enabled(cfg, "tpra"):
+        items += new_tpra_blocks(cfg, today, now, {}, summary=True)
+    items.sort(key=lambda item: item[0])
+    blocks = [text for _, text in items]
+    if blocks:
+        header = (f"📋 <b>Riepilogo del {today:%d/%m/%Y}</b>\n"
+                  f"Tornei con iscrizioni aperte: {len(blocks)}")
+    else:
+        header = (f"📋 <b>Riepilogo del {today:%d/%m/%Y}</b>\n"
+                  "Nessun torneo con iscrizioni aperte.")
+    send_digest(blocks, dry_run, header=header)
+    print(f"Tornei nel riepilogo: {len(blocks)}")
 
 
 if __name__ == "__main__":
