@@ -5,11 +5,6 @@
    "nome": "Singolare Maschile Open",
    "scadenza": "2026-12-04T12:00:00Z"
   },
-  "0531DBBB-105E-4ED8-B935-8CB2C5ADED9F": {
-   "competizione": "EEC535A4-C69E-4272-94B5-82F7D336CDD7",
-   "nome": "Singolare Maschile Open LIM. 4.6 - 4.1",
-   "scadenza": "2026-10-29T12:00:00Z"
-  },
   "0FBEF701-F6F8-4992-8FDB-664A89FDF9D7": {
    "competizione": "8ADFFEE9-543F-4DB1-9607-0F8AA2A00C96",
    "nome": "Singolare Maschile Open",
@@ -19,11 +14,6 @@
    "competizione": "DD3463EB-FC06-4E46-A9E4-E335B815537C",
    "nome": "Singolare Maschile Open LIM. 4.3 - 4.1",
    "scadenza": "2026-12-03T12:00:00Z"
-  },
-  "1685D537-0EAF-482E-975E-EB598F1EACEB": {
-   "competizione": "C2FD92F8-1B4B-48BE-83EB-4C4C3F71FF1F",
-   "nome": "Singolare Maschile Open LIM. 3.5 - 3.1",
-   "scadenza": "2026-10-29T12:00:00Z"
   },
   "25C85CC2-DBDB-44F3-A474-A3DD4FC50588": {
    "competizione": "464AFD2F-E369-42EE-BC65-104C4B320A52",
@@ -60,11 +50,6 @@
    "nome": "Singolare Maschile Open",
    "scadenza": "2026-11-12T12:00:00Z"
   },
-  "518AB0F6-FEBC-4B48-B000-773C2A7BACFB": {
-   "competizione": "956EE2B6-584C-4ABC-931B-3F79D0171591",
-   "nome": "Singolare Maschile Open",
-   "scadenza": "2026-10-29T12:00:00Z"
-  },
   "52A36CA9-56EA-4459-8C91-4AC18719C961": {
    "competizione": "352FB8BA-BE98-4483-962F-643F9F82679D",
    "nome": "Singolare Maschile Open",
@@ -95,20 +80,10 @@
    "nome": "Singolare Maschile Open",
    "scadenza": "2026-12-03T12:00:00Z"
   },
-  "70AB5DC0-BDB8-4D28-8B53-2E29954DFCDF": {
-   "competizione": "5AA8B9CF-76D7-4427-A7D3-2C6936AD4999",
-   "nome": "Singolare Maschile Open",
-   "scadenza": "2026-10-29T12:00:00Z"
-  },
   "70BAA038-E0CD-4F70-8447-ECD6F0DF0390": {
    "competizione": "85F6B1B8-1C20-40A7-A914-9628379A33E8",
    "nome": "Singolare Maschile Open SOLO NC",
    "scadenza": "2026-12-03T12:00:00Z"
-  },
-  "726E8036-FD36-475E-8A8E-0119B991A174": {
-   "competizione": "E2E0F776-EE3C-42E0-8255-9A0B0F92794A",
-   "nome": "Singolare Maschile Open",
-   "scadenza": "2026-10-29T12:00:00Z"
   },
   "734C5508-B047-4FE2-9AF3-0DB0C0B6ED9B": {
    "competizione": "36BD29C0-2CCD-4EBB-8D6F-EF0ADD946BAD",
