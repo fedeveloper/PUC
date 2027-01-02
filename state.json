@@ -424,6 +424,21 @@
    "competizione": "TPRA",
    "nome": "PREQUALI IBI27 ENTRY LEVEL SINGOLARE MASCHILE",
    "scadenza": "2027-01-22T17:00:00Z"
+  },
+  "tpra-228338": {
+   "competizione": "TPRA",
+   "nome": "MELBOURNE EXPERT LEVEL SINGOLARE MASCHILE",
+   "scadenza": "2027-01-22T17:00:00Z"
+  },
+  "tpra-228339": {
+   "competizione": "TPRA",
+   "nome": "PREQUALI IBI27 ENTRY LEVEL SINGOLARE MASCHILE",
+   "scadenza": "2027-02-05T17:00:00Z"
+  },
+  "tpra-228340": {
+   "competizione": "TPRA",
+   "nome": "ROMA ENTRY LEVEL SINGOLARE MASCHILE",
+   "scadenza": "2027-02-12T17:00:00Z"
   }
  }
 }
